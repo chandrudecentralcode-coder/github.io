@@ -473,7 +473,7 @@
         .btn-green { background-color: var(--success); }
         .btn-green:hover { background-color: #059669; }
         .btn-red { background-color: var(--danger); }
-        .btn-red:hover { background-color: #dc2626; }
+        .btn-red:hover { background-color: #b91c1c; }
         .btn-gray { background-color: var(--secondary); }
         .btn-gray:hover { background-color: #475569; }
         .btn-warning { background-color: var(--warning); color: #1e293b; }
@@ -1173,6 +1173,9 @@
                 <li data-page="holidays" onclick="nav('holidays', this)">
                     <span>&#127881;</span> Holiday Calendar
                 </li>
+                <li data-page="fieldreport" onclick="nav('fieldreport', this)" class="hidden" id="sidebar-fieldreport">
+                    <span>&#128205;</span> Field Report
+                </li>
                 <li data-page="admin" onclick="nav('admin', this)" class="hidden" id="sidebar-admin">
                     <span>&#9881;</span> Admin Panel
                 </li>
@@ -1219,48 +1222,130 @@
 
             <!-- ATTENDANCE (CLOCK IN/OUT) -->
             <div id="page-attendance" class="section-page">
-                <!-- Today's Status Banner -->
-                <div class="card" id="att-today-card" style="padding:1rem 1.5rem;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
-                        <div>
-                            <span style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:600;">Today's Status</span>
-                            <div id="att-today-info" style="font-size:0.95rem; font-weight:600; margin-top:0.25rem;">Loading...</div>
-                        </div>
-                        <div id="att-today-badge"></div>
-                    </div>
-                </div>
 
-                <div class="card">
-                    <div class="card-header">Clock In / Out</div>
-                    <div style="text-align:center; margin-bottom:1rem;">
-                        <video id="vid" autoplay muted playsinline style="width:100%; max-width:480px; border-radius:var(--radius); background:#000;"></video>
-                        <canvas id="can" class="hidden"></canvas>
-                        <div id="camera-off-msg" class="hidden" style="padding:2rem 1rem; background:var(--bg); border-radius:var(--radius); margin-top:0.5rem;">
-                            <p style="color:var(--success); font-weight:600; font-size:0.95rem; margin-bottom:0.5rem;">Attendance recorded successfully!</p>
-                            <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.75rem;">Camera has been turned off to save battery.</p>
-                            <button class="btn-sm btn-outline" onclick="restartCamera()">Restart Camera</button>
+                <!-- OFFICE MODE (default) -->
+                <div id="att-office-mode">
+                    <!-- Today's Status Banner -->
+                    <div class="card" id="att-today-card" style="padding:1rem 1.5rem;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                            <div>
+                                <span style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:600;">Today's Status</span>
+                                <div id="att-today-info" style="font-size:0.95rem; font-weight:600; margin-top:0.25rem;">Loading...</div>
+                            </div>
+                            <div id="att-today-badge"></div>
                         </div>
                     </div>
-                    <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
-                        <button class="btn-green" style="flex:1; min-width:140px; max-width:200px; font-size:1rem; padding:0.75rem 1rem;" onclick="punch('IN')">Clock IN</button>
-                        <button class="btn-red" style="flex:1; min-width:140px; max-width:200px; font-size:1rem; padding:0.75rem 1rem;" onclick="punch('OUT')">Clock OUT</button>
-                    </div>
-                    <p id="punch-status" style="text-align:center; margin-top:0.75rem; font-size:0.85rem; color:var(--text-muted);"></p>
 
-                    <!-- Photo preview after punch -->
-                    <div id="punch-photo-preview" class="hidden" style="text-align:center; margin-top:1rem; padding:1rem; background:var(--bg); border-radius:var(--radius);">
-                        <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;" id="punch-photo-label"></p>
-                        <img id="punch-photo-img" src="" alt="Captured photo" style="max-width:200px; border-radius:var(--radius); border:2px solid var(--card-border); cursor:pointer;" onclick="openLightbox(this.src.replace(/sz=w\d+/, 'sz=w800'))">
+                    <div class="card">
+                        <div class="card-header">Clock In / Out</div>
+                        <div style="text-align:center; margin-bottom:1rem;">
+                            <video id="vid" autoplay muted playsinline style="width:100%; max-width:480px; border-radius:var(--radius); background:#000;"></video>
+                            <canvas id="can" class="hidden"></canvas>
+                            <div id="camera-off-msg" class="hidden" style="padding:2rem 1rem; background:var(--bg); border-radius:var(--radius); margin-top:0.5rem;">
+                                <p style="color:var(--success); font-weight:600; font-size:0.95rem; margin-bottom:0.5rem;">Attendance recorded successfully!</p>
+                                <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.75rem;">Camera has been turned off to save battery.</p>
+                                <button class="btn-sm btn-outline" onclick="restartCamera()">Restart Camera</button>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+                            <button class="btn-green" style="flex:1; min-width:140px; max-width:200px; font-size:1rem; padding:0.75rem 1rem;" onclick="punch('IN')">Clock IN</button>
+                            <button class="btn-red" style="flex:1; min-width:140px; max-width:200px; font-size:1rem; padding:0.75rem 1rem;" onclick="punch('OUT')">Clock OUT</button>
+                        </div>
+                        <p id="punch-status" style="text-align:center; margin-top:0.75rem; font-size:0.85rem; color:var(--text-muted);"></p>
+
+                        <!-- Photo preview after punch -->
+                        <div id="punch-photo-preview" class="hidden" style="text-align:center; margin-top:1rem; padding:1rem; background:var(--bg); border-radius:var(--radius);">
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;" id="punch-photo-label"></p>
+                            <img id="punch-photo-img" src="" alt="Captured photo" style="max-width:200px; border-radius:var(--radius); border:2px solid var(--card-border); cursor:pointer;" onclick="openLightbox(this.src.replace(/sz=w\d+/, 'sz=w800'))">
+                        </div>
+                    </div>
+
+                    <!-- Recent Attendance (last 5) -->
+                    <div class="card">
+                        <div class="card-header">Recent Attendance</div>
+                        <div class="table-wrap" id="att-recent-table">
+                            <p class="empty-state">Loading...</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Recent Attendance (last 5) -->
-                <div class="card">
-                    <div class="card-header">Recent Attendance</div>
-                    <div class="table-wrap" id="att-recent-table">
-                        <p class="empty-state">Loading...</p>
+                <!-- FIELD MODE -->
+                <div id="att-field-mode" class="hidden">
+                    <!-- Field Today's Status -->
+                    <div class="card" style="padding:1rem 1.5rem;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                            <div>
+                                <span style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:600;">Field Status</span>
+                                <div id="field-today-info" style="font-size:0.95rem; font-weight:600; margin-top:0.25rem;">Loading...</div>
+                            </div>
+                            <div id="field-today-badge"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">Field Check-In / Out</div>
+
+                        <!-- Checkpoint Type Selector -->
+                        <div style="display:flex; gap:0.5rem; justify-content:center; margin-bottom:1rem; flex-wrap:wrap;">
+                            <button id="field-type-office" class="field-type-btn active" onclick="selectFieldType('Office')" style="flex:1; min-width:100px; min-height:48px; padding:0.75rem 1rem; border-radius:var(--radius); border:2px solid var(--primary); background:var(--primary); color:white; font-weight:600; font-size:0.9rem; cursor:pointer;">Office</button>
+                            <button id="field-type-travel" class="field-type-btn" onclick="selectFieldType('Travel')" style="flex:1; min-width:100px; min-height:48px; padding:0.75rem 1rem; border-radius:var(--radius); border:2px solid var(--card-border); background:var(--card-bg); color:var(--text-primary); font-weight:600; font-size:0.9rem; cursor:pointer;">Travel</button>
+                            <button id="field-type-site" class="field-type-btn" onclick="selectFieldType('Site Visit')" style="flex:1; min-width:100px; min-height:48px; padding:0.75rem 1rem; border-radius:var(--radius); border:2px solid var(--card-border); background:var(--card-bg); color:var(--text-primary); font-weight:600; font-size:0.9rem; cursor:pointer;">Site Visit</button>
+                        </div>
+
+                        <!-- Site Name Input (shown only for Site Visit) -->
+                        <div id="field-site-name-row" class="hidden" style="margin-bottom:1rem;">
+                            <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Site / Client Name</label>
+                            <input type="text" id="field-site-name" list="field-site-list" placeholder="Enter site or client name..." style="width:100%;">
+                            <datalist id="field-site-list"></datalist>
+                        </div>
+
+                        <!-- Notes Input -->
+                        <div style="margin-bottom:1rem;">
+                            <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Notes (optional)</label>
+                            <input type="text" id="field-notes" placeholder="Add a note..." style="width:100%;">
+                        </div>
+
+                        <!-- Camera with flip -->
+                        <div style="text-align:center; margin-bottom:1rem; position:relative;">
+                            <video id="field-vid" autoplay muted playsinline style="width:100%; max-width:480px; border-radius:var(--radius); background:#000;"></video>
+                            <canvas id="field-can" class="hidden"></canvas>
+                            <button id="field-flip-camera" onclick="flipFieldCamera()" style="position:absolute; top:0.5rem; right:calc(50% - 240px + 0.5rem); background:rgba(0,0,0,0.5); color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Flip Camera">&#128260;</button>
+                            <div id="field-camera-off-msg" class="hidden" style="padding:2rem 1rem; background:var(--bg); border-radius:var(--radius); margin-top:0.5rem;">
+                                <p style="color:var(--success); font-weight:600; font-size:0.95rem; margin-bottom:0.5rem;">Checkpoint recorded!</p>
+                                <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.75rem;">Camera turned off to save battery.</p>
+                                <button class="btn-sm btn-outline" onclick="startFieldCamera()">Restart Camera</button>
+                            </div>
+                        </div>
+
+                        <!-- Smart Button -->
+                        <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+                            <button id="field-smart-btn" class="btn-green" style="flex:1; max-width:300px; font-size:1.1rem; padding:0.85rem 1rem; min-height:52px;" onclick="fieldSmartPunch()">Check In</button>
+                        </div>
+                        <p id="field-punch-status" style="text-align:center; margin-top:0.75rem; font-size:0.85rem; color:var(--text-muted);"></p>
+
+                        <!-- Photo preview -->
+                        <div id="field-photo-preview" class="hidden" style="text-align:center; margin-top:1rem; padding:1rem; background:var(--bg); border-radius:var(--radius);">
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;" id="field-photo-label"></p>
+                            <img id="field-photo-img" src="" alt="Photo" style="max-width:200px; border-radius:var(--radius); border:2px solid var(--card-border); cursor:pointer;" onclick="openLightbox(this.src.replace(/sz=w\d+/, 'sz=w800'))">
+                        </div>
+                    </div>
+
+                    <!-- Today's Timeline -->
+                    <div class="card">
+                        <div class="card-header">Today's Timeline</div>
+                        <div id="field-timeline" style="padding:0.5rem 0;">
+                            <p class="empty-state">No checkpoints yet today.</p>
+                        </div>
+                    </div>
+
+                    <!-- Daily Summary Card -->
+                    <div class="card hidden" id="field-daily-summary-card">
+                        <div class="card-header">Daily Summary</div>
+                        <div class="stats-grid" id="field-daily-stats" style="grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));">
+                        </div>
                     </div>
                 </div>
+
             </div>
 
             <!-- MY ATTENDANCE HISTORY -->
@@ -1377,6 +1462,36 @@
                 </div>
             </div>
 
+            <!-- FIELD REPORT (Field employees only) -->
+            <div id="page-fieldreport" class="section-page">
+                <div class="card">
+                    <div class="card-header">
+                        <span>Field Report</span>
+                        <input type="month" id="fieldreport-month" style="width:auto; margin:0;" onchange="loadFieldReport()">
+                    </div>
+
+                    <!-- Monthly Summary Cards -->
+                    <div class="stats-grid" id="field-monthly-stats" style="grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-bottom:1rem;">
+                    </div>
+
+                    <!-- Daily Breakdown Table -->
+                    <div style="margin-bottom:1.5rem;">
+                        <h4 style="font-size:0.85rem; font-weight:600; color:var(--text-secondary); margin-bottom:0.5rem;">Daily Breakdown</h4>
+                        <div class="table-wrap" id="field-daily-breakdown">
+                            <p class="empty-state">Select a month to view report.</p>
+                        </div>
+                    </div>
+
+                    <!-- Site Visit Summary -->
+                    <div>
+                        <h4 style="font-size:0.85rem; font-weight:600; color:var(--text-secondary); margin-bottom:0.5rem;">Site Visit Summary</h4>
+                        <div class="table-wrap" id="field-site-summary">
+                            <p class="empty-state">No site visits this month.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- ADMIN PANEL -->
             <div id="page-admin" class="section-page">
                 <!-- Admin overview stats -->
@@ -1400,6 +1515,7 @@
                     <button class="sub-tab" onclick="switchAdminTab('a-audit', this)">Audit</button>
                     <button class="sub-tab" onclick="switchAdminTab('a-holidays', this)">Holidays</button>
                     <button class="sub-tab" onclick="switchAdminTab('a-departments', this)">Departments</button>
+                    <button class="sub-tab" onclick="switchAdminTab('a-fieldactivity', this)">Field Activity</button>
                 </div>
 
                 <!-- ADMIN: USERS -->
@@ -1435,9 +1551,18 @@
                         </div>
                         <div class="form-row">
                             <div>
+                                <label>Employee Type</label>
+                                <select id="new-user-emptype">
+                                    <option value="Office">Office</option>
+                                    <option value="Field">Field</option>
+                                </select>
+                            </div>
+                            <div>
                                 <label>Base Salary ($)</label>
                                 <input type="number" id="new-user-salary" placeholder="0" min="0">
                             </div>
+                        </div>
+                        <div class="form-row">
                             <div>
                                 <label>Shift</label>
                                 <div style="display:flex; gap:0.5rem;">
@@ -1445,6 +1570,7 @@
                                     <input type="time" id="new-user-shift-end" value="17:00">
                                 </div>
                             </div>
+                            <div></div>
                         </div>
                         <button onclick="addNewUser()">Add Employee</button>
                     </div>
@@ -1750,6 +1876,26 @@
                         <button onclick="assignDepartment()">Update Department</button>
                     </div>
                 </div>
+
+                <!-- ADMIN: FIELD ACTIVITY -->
+                <div id="a-fieldactivity" class="admin-section" style="display:none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <span>Field Activity Report</span>
+                            <input type="month" id="admin-field-month" style="width:auto; margin:0;" onchange="loadAdminFieldActivity()">
+                        </div>
+                        <div class="table-wrap" id="admin-field-report">
+                            <p class="empty-state">Select a month to view field activity.</p>
+                        </div>
+                    </div>
+                    <div class="card" id="admin-field-detail-card" style="display:none;">
+                        <div class="card-header">
+                            <span id="admin-field-detail-title">Checkpoint Detail</span>
+                            <button class="btn-sm btn-outline" onclick="document.getElementById('admin-field-detail-card').style.display='none'">Close</button>
+                        </div>
+                        <div class="table-wrap" id="admin-field-detail-table"></div>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -1793,6 +1939,9 @@
             <div class="drawer-item" onclick="navMobile('holidays')">
                 <span>&#127881;</span> Holidays
             </div>
+            <div class="drawer-item hidden" id="mobile-fieldreport" onclick="navMobile('fieldreport')">
+                <span>&#128205;</span> Field Report
+            </div>
         </div>
     </div>
 </div>
@@ -1801,7 +1950,7 @@
 // ============================================================
 // CONFIG & STATE
 // ============================================================
-const API = "https://script.google.com/macros/s/AKfycbxNF5SrcNI90I_FozbdWGd3VXBdOTEAjDQlEov7lRTwLAkMx10qkcQEag4Wdlgz2J71XQ/exec";
+const API = "https://script.google.com/macros/s/AKfycbzX94ixMeDm6GI2k6bZh4fN7P12Q_Ab1x7NjATCadxx3RuGyWZRkIvBK73zOs0jEOGvUA/exec";
 
 let user = null;
 let allUsersCache = [];
@@ -1820,7 +1969,7 @@ function esc(str) {
     if (str == null) return '';
     const div = document.createElement('div');
     div.textContent = String(str);
-    return div.innerHTML;
+    return div.innerHTML.replace(/'/g, '&#39;');
 }
 
 function toast(msg, type = 'info') {
@@ -1854,7 +2003,8 @@ function statusBadge(val) {
     const cls = {
         'Pending': 'status-pending', 'Approved': 'status-approved', 'Rejected': 'status-rejected',
         'On Time': 'status-ontime', 'Late': 'status-late', 'Manual': 'status-manual',
-        'Active': 'status-active', 'Inactive': 'status-inactive'
+        'Active': 'status-active', 'Inactive': 'status-inactive',
+        'Complete': 'status-approved', 'Open': 'status-pending'
     };
     return `<span class="status ${cls[val] || ''}">${esc(val)}</span>`;
 }
@@ -1886,8 +2036,8 @@ function toggleTheme() {
 function photoImg(thumbUrl, fullUrl, cssClass) {
     if (!thumbUrl) return '<span style="color:var(--text-muted);">-</span>';
     const cls = cssClass || 'photo-thumb';
-    const full = fullUrl || thumbUrl.replace(/sz=w\d+/, 'sz=w800');
-    return `<img class="${esc(cls)}" src="${esc(thumbUrl)}" alt="Photo" onclick="openLightbox('${esc(full)}')" onerror="this.style.display='none'">`;
+    const full = fullUrl || thumbUrl.replace(/=s\d+/, '=s800');
+    return `<img class="${esc(cls)}" src="${esc(thumbUrl)}" alt="Photo" onclick="openLightbox('${esc(full)}')" onerror="this.outerHTML='<a href=&quot;${esc(thumbUrl)}&quot; target=&quot;_blank&quot; style=&quot;font-size:0.7rem;color:var(--primary);&quot;>Photo</a>'">`;
 }
 
 // ============================================================
@@ -1941,6 +2091,11 @@ function showApp() {
     if (user.role === 'admin') {
         document.getElementById('sidebar-admin').classList.remove('hidden');
         document.getElementById('mobile-admin').classList.remove('hidden');
+    }
+    if (user.employeeType === 'Field') {
+        document.getElementById('sidebar-fieldreport').classList.remove('hidden');
+        const mfr = document.getElementById('mobile-fieldreport');
+        if (mfr) mfr.classList.remove('hidden');
     }
     nav('dashboard');
     loadNotifications();
@@ -2003,7 +2158,22 @@ function nav(page, el) {
     const moreBackdrop = document.getElementById('mobile-more-backdrop');
     if (moreBackdrop) moreBackdrop.classList.add('hidden');
 
-    if (page === 'attendance') { startCamera(); loadAttendanceStatus(); } else { stopCamera(); }
+    if (page === 'attendance') {
+        if (user && user.employeeType === 'Field') {
+            document.getElementById('att-office-mode').classList.add('hidden');
+            document.getElementById('att-field-mode').classList.remove('hidden');
+            startFieldCamera();
+            loadFieldActivityToday();
+        } else {
+            document.getElementById('att-office-mode').classList.remove('hidden');
+            document.getElementById('att-field-mode').classList.add('hidden');
+            startCamera();
+            loadAttendanceStatus();
+        }
+    } else {
+        stopCamera();
+        stopFieldCamera();
+    }
 
     if (page === 'dashboard') loadEmployeeDashboard();
     if (page === 'myhistory') loadMyHistory();
@@ -2011,6 +2181,7 @@ function nav(page, el) {
     if (page === 'leave') loadLeaveHistory();
     if (page === 'salary') loadMySalary();
     if (page === 'holidays') loadEmpHolidays();
+    if (page === 'fieldreport') loadFieldReport();
     if (page === 'admin') loadAdminData();
 }
 
@@ -2049,17 +2220,25 @@ async function punch(type) {
 
     navigator.geolocation.getCurrentPosition(async pos => {
         statusEl.textContent = 'Processing...';
-        const v = document.getElementById('vid');
-        const c = document.getElementById('can');
-        c.width = v.videoWidth;
-        c.height = v.videoHeight;
-        c.getContext('2d').drawImage(v, 0, 0);
+        let imageData = '';
+        try {
+            const v = document.getElementById('vid');
+            const c = document.getElementById('can');
+            if (v.videoWidth > 0 && v.videoHeight > 0) {
+                c.width = v.videoWidth;
+                c.height = v.videoHeight;
+                c.getContext('2d').drawImage(v, 0, 0);
+                imageData = c.toDataURL('image/jpeg', 0.5);
+            }
+        } catch (camErr) {
+            console.warn('Camera capture failed:', camErr);
+        }
 
         const res = await post({
             type,
             name: user.email,
             location: `${pos.coords.latitude},${pos.coords.longitude}`,
-            image: c.toDataURL('image/jpeg', 0.5),
+            image: imageData,
             userAgent: navigator.userAgent
         });
 
@@ -2194,6 +2373,19 @@ async function loadEmployeeDashboard() {
     document.getElementById('u-stat-hours').textContent = d.totalHours + ' hrs';
     document.getElementById('u-stat-claims').textContent = d.pendingClaims;
     document.getElementById('u-stat-late').textContent = d.lateDays;
+
+    // Field-specific dashboard stats
+    const dashStatsGrid = document.querySelector('#page-dashboard .stats-grid');
+    if (d.fieldStats && d.employeeType === 'Field' && dashStatsGrid) {
+        // Remove previously added field cards
+        dashStatsGrid.querySelectorAll('.field-dash-stat').forEach(el => el.remove());
+        const fs = d.fieldStats;
+        const fieldCards = `
+            <div class="stat-card field-dash-stat"><div class="stat-val" style="color:#0891b2">${fs.sitesThisMonth}</div><div class="stat-label">Sites This Month</div></div>
+            <div class="stat-card field-dash-stat"><div class="stat-val" style="color:#0d9488">${fs.travelHours} hrs</div><div class="stat-label">Travel Hours</div></div>
+        `;
+        dashStatsGrid.insertAdjacentHTML('beforeend', fieldCards);
+    }
 
     // Chart
     destroyChart('my-attendance-chart');
@@ -2410,22 +2602,32 @@ async function loadMySalary() {
     }
 
     const p = res.payroll;
+    const totalPay = parseFloat(p.totalPay) || 0;
+    const basePay = parseFloat(p.basePay) || 0;
+    const deduction = parseFloat(p.deduction) || 0;
+    const expenses = parseFloat(p.expenses) || 0;
+    const days = p.days || 0;
+    const totalHours = p.totalHours || 0;
+    const absentDays = p.absentDays || 0;
+    const lateDays = p.lateDays || 0;
+    const workingDays = res.workingDays || 0;
+
     summaryEl.innerHTML = `
         <div class="stats-grid" style="margin-top:1rem;">
             <div class="stat-card">
-                <div class="stat-val" style="color:var(--success)">$${p.totalPay.toLocaleString(undefined, {minimumFractionDigits:2})}</div>
+                <div class="stat-val" style="color:var(--success)">$${totalPay.toLocaleString(undefined, {minimumFractionDigits:2})}</div>
                 <div class="stat-label">Net Pay</div>
             </div>
             <div class="stat-card">
-                <div class="stat-val">$${p.basePay.toLocaleString(undefined, {minimumFractionDigits:2})}</div>
+                <div class="stat-val">$${basePay.toLocaleString(undefined, {minimumFractionDigits:2})}</div>
                 <div class="stat-label">Base Salary</div>
             </div>
             <div class="stat-card">
-                <div class="stat-val">${p.days}</div>
+                <div class="stat-val">${days}</div>
                 <div class="stat-label">Days Worked</div>
             </div>
             <div class="stat-card">
-                <div class="stat-val">${p.totalHours}</div>
+                <div class="stat-val">${totalHours}</div>
                 <div class="stat-label">Total Hours</div>
             </div>
         </div>
@@ -2435,18 +2637,18 @@ async function loadMySalary() {
         <div class="table-wrap">
             <table>
                 <tr><th colspan="2" style="text-align:center;">Salary Breakdown</th></tr>
-                <tr><td>Base Salary</td><td class="money" style="text-align:right;">$${p.basePay.toLocaleString(undefined, {minimumFractionDigits:2})}</td></tr>
-                <tr><td>Working Days in Month</td><td style="text-align:right;">${res.workingDays}</td></tr>
-                <tr><td>Days Present</td><td style="text-align:right;">${p.days}</td></tr>
-                <tr><td>Absent Days</td><td style="text-align:right; color:var(--danger);">${p.absentDays}</td></tr>
-                <tr><td>Late Days</td><td style="text-align:right; color:var(--warning);">${p.lateDays}</td></tr>
-                <tr><td>Total Hours Worked</td><td style="text-align:right;">${p.totalHours} hrs</td></tr>
+                <tr><td>Base Salary</td><td class="money" style="text-align:right;">$${basePay.toLocaleString(undefined, {minimumFractionDigits:2})}</td></tr>
+                <tr><td>Working Days in Month</td><td style="text-align:right;">${workingDays}</td></tr>
+                <tr><td>Days Present</td><td style="text-align:right;">${days}</td></tr>
+                <tr><td>Absent Days</td><td style="text-align:right; color:var(--danger);">${absentDays}</td></tr>
+                <tr><td>Late Days</td><td style="text-align:right; color:var(--warning);">${lateDays}</td></tr>
+                <tr><td>Total Hours Worked</td><td style="text-align:right;">${totalHours} hrs</td></tr>
                 <tr><td style="border-top:2px solid var(--card-border);"></td><td style="border-top:2px solid var(--card-border);"></td></tr>
-                <tr><td>Absence Deduction</td><td style="text-align:right; color:var(--danger);">-$${p.deduction.toFixed(2)}</td></tr>
-                <tr><td>Approved Expenses</td><td style="text-align:right; color:var(--success);">+$${p.expenses.toFixed(2)}</td></tr>
+                <tr><td>Absence Deduction</td><td style="text-align:right; color:var(--danger);">-$${deduction.toFixed(2)}</td></tr>
+                <tr><td>Approved Expenses</td><td style="text-align:right; color:var(--success);">+$${expenses.toFixed(2)}</td></tr>
                 <tr style="font-weight:700; font-size:1rem;">
                     <td style="border-top:2px solid var(--primary); padding-top:0.75rem;">Net Pay</td>
-                    <td class="money" style="text-align:right; border-top:2px solid var(--primary); padding-top:0.75rem; font-size:1.1rem;">$${p.totalPay.toLocaleString(undefined, {minimumFractionDigits:2})}</td>
+                    <td class="money" style="text-align:right; border-top:2px solid var(--primary); padding-top:0.75rem; font-size:1.1rem;">$${totalPay.toLocaleString(undefined, {minimumFractionDigits:2})}</td>
                 </tr>
             </table>
         </div>
@@ -2539,12 +2741,14 @@ async function loadAdminData() {
     if (statsRes.status === 'success') {
         const s = statsRes.stats;
         document.getElementById('admin-stats').innerHTML = `
-            <div class="stat-card"><div class="stat-val">${s.activeEmployees}</div><div class="stat-label">Active Employees</div></div>
-            <div class="stat-card"><div class="stat-val" style="color:var(--success)">${s.presentToday}</div><div class="stat-label">Present Today</div></div>
-            <div class="stat-card"><div class="stat-val" style="color:var(--danger)">${s.lateToday}</div><div class="stat-label">Late Today</div></div>
-            <div class="stat-card"><div class="stat-val" style="color:var(--info)">${s.absentToday}</div><div class="stat-label">Absent Today</div></div>
-            <div class="stat-card"><div class="stat-val" style="color:var(--warning)">${s.pendingExpenses}</div><div class="stat-label">Pending Claims</div></div>
-            <div class="stat-card"><div class="stat-val" style="color:var(--warning)">${s.pendingLeave}</div><div class="stat-label">Pending Leave</div></div>
+            <div class="stat-card"><div class="stat-val">${esc(s.activeEmployees)}</div><div class="stat-label">Active Employees</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:var(--success)">${esc(s.presentToday)}</div><div class="stat-label">Present Today</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:var(--danger)">${esc(s.lateToday)}</div><div class="stat-label">Late Today</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:var(--info)">${esc(s.absentToday)}</div><div class="stat-label">Absent Today</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:var(--warning)">${esc(s.pendingExpenses)}</div><div class="stat-label">Pending Claims</div></div>
+            <div class="stat-card"><div class="stat-val" style="color:var(--warning)">${esc(s.pendingLeave)}</div><div class="stat-label">Pending Leave</div></div>
+            ${s.fieldActiveToday > 0 ? `<div class="stat-card"><div class="stat-val" style="color:#0891b2">${esc(s.fieldActiveToday)}</div><div class="stat-label">Field Active</div></div>` : ''}
+            ${s.fieldSiteVisitsToday > 0 ? `<div class="stat-card"><div class="stat-val" style="color:#0d9488">${esc(s.fieldSiteVisitsToday)}</div><div class="stat-label">Site Visits Today</div></div>` : ''}
         `;
     }
 
@@ -2588,6 +2792,7 @@ function switchAdminTab(tabId, el) {
     if (tabId === 'a-audit') loadAuditLogs();
     if (tabId === 'a-holidays') loadHolidays();
     if (tabId === 'a-departments') loadDepartments();
+    if (tabId === 'a-fieldactivity') loadAdminFieldActivity();
 }
 
 // ============================================================
@@ -2633,15 +2838,17 @@ function filterUsers() {
 
 function renderUsers(users) {
     let h = `<table><tr>
-        <th>Name</th><th>Email</th><th>Department</th><th>Role</th>
+        <th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Type</th>
         <th>Salary</th><th>Shift</th><th>Status</th><th>Actions</th>
     </tr>`;
     users.forEach(u => {
+        const typeBadge = u.employeeType === 'Field' ? '<span class="status" style="background:#0891b2; color:white;">Field</span>' : '<span class="status" style="background:#64748b; color:white;">Office</span>';
         h += `<tr class="clickable-row" ondblclick="showUserDetail('${esc(u.email)}')">
             <td><strong>${esc(u.name)}</strong></td>
             <td>${esc(u.email)}</td>
             <td>${esc(u.department)}</td>
             <td>${esc(u.role)}</td>
+            <td>${typeBadge}</td>
             <td class="money">$${Number(u.salary || 0).toLocaleString()}</td>
             <td>${esc(u.shiftStart)} - ${esc(u.shiftEnd)}</td>
             <td>${statusBadge(u.userStatus)}</td>
@@ -2667,6 +2874,7 @@ async function addNewUser() {
         name,
         department: document.getElementById('new-user-dept').value.trim(),
         role: document.getElementById('new-user-role').value,
+        employeeType: document.getElementById('new-user-emptype').value,
         salary: document.getElementById('new-user-salary').value,
         shiftStart: document.getElementById('new-user-shift-start').value,
         shiftEnd: document.getElementById('new-user-shift-end').value,
@@ -2703,6 +2911,8 @@ function editUser(row) {
     if (shiftEnd === null) return;
     const status = prompt('Status (Active/Inactive):', u.userStatus);
     if (status === null) return;
+    const empType = prompt('Employee Type (Office/Field):', u.employeeType || 'Office');
+    if (empType === null) return;
 
     post({
         action: 'saveUser',
@@ -2714,6 +2924,7 @@ function editUser(row) {
         shiftStart,
         shiftEnd,
         userStatus: status,
+        employeeType: empType,
         updatedBy: user.email
     }).then(res => {
         if (res.status === 'success') {
@@ -2783,6 +2994,7 @@ async function showUserDetail(email) {
             <button class="detail-tab active" onclick="switchDetailTab('dt-attendance', this)">Attendance (${d.attendance.length})</button>
             <button class="detail-tab" onclick="switchDetailTab('dt-leave', this)">Leave (${d.leave.length})</button>
             <button class="detail-tab" onclick="switchDetailTab('dt-expenses', this)">Expenses (${d.expenses.length})</button>
+            ${u.employeeType === 'Field' ? '<button class="detail-tab" onclick="switchDetailTab(\'dt-fieldactivity\', this)">Field Activity</button>' : ''}
         </div>
     `;
 
@@ -2849,6 +3061,49 @@ async function showUserDetail(email) {
         html += '</table>';
     }
     html += '</div></div>';
+
+    // Field Activity tab (for field employees)
+    if (u.employeeType === 'Field' && d.fieldActivity) {
+        html += '<div id="dt-fieldactivity" class="detail-tab-content"><div class="table-wrap">';
+        const fa = d.fieldActivity;
+        if (fa.today && fa.today.checkpoints && fa.today.checkpoints.length > 0) {
+            html += '<h4 style="font-size:0.85rem; margin-bottom:0.5rem; color:var(--text-secondary);">Today\'s Checkpoints</h4>';
+            html += '<table><tr><th>#</th><th>Action</th><th>Type</th><th>Site</th><th>Time</th><th>Duration</th></tr>';
+            fa.today.checkpoints.forEach(c => {
+                const actionColor = c.action === 'IN' ? 'var(--success)' : 'var(--danger)';
+                html += `<tr>
+                    <td>${c.seq}</td>
+                    <td><span style="color:${actionColor}; font-weight:600;">${esc(c.action)}</span></td>
+                    <td>${esc(c.checkpointType)}</td>
+                    <td>${esc(c.siteName || '-')}</td>
+                    <td>${esc(c.time)}</td>
+                    <td>${c.duration ? parseFloat(c.duration).toFixed(2) + ' hrs' : '-'}</td>
+                </tr>`;
+            });
+            html += '</table>';
+        }
+        if (fa.monthly && fa.monthly.days && fa.monthly.days.length > 0) {
+            html += '<h4 style="font-size:0.85rem; margin:1rem 0 0.5rem; color:var(--text-secondary);">Monthly Summary</h4>';
+            html += '<table><tr><th>Date</th><th>Hours</th><th>Office</th><th>Travel</th><th>Site</th><th>Sites</th><th>Status</th></tr>';
+            fa.monthly.days.forEach(day => {
+                html += `<tr>
+                    <td>${esc(day.date)}</td>
+                    <td>${parseFloat(day.totalHours).toFixed(2)}</td>
+                    <td>${parseFloat(day.officeHours).toFixed(2)}</td>
+                    <td>${parseFloat(day.travelHours).toFixed(2)}</td>
+                    <td>${parseFloat(day.siteHours).toFixed(2)}</td>
+                    <td>${day.sitesVisited}</td>
+                    <td>${statusBadge(day.status)}</td>
+                </tr>`;
+            });
+            html += '</table>';
+        }
+        if ((!fa.today || !fa.today.checkpoints || fa.today.checkpoints.length === 0) &&
+            (!fa.monthly || !fa.monthly.days || fa.monthly.days.length === 0)) {
+            html += '<p class="empty-state">No field activity records.</p>';
+        }
+        html += '</div></div>';
+    }
 
     content.innerHTML = html;
 }
@@ -3483,11 +3738,13 @@ function exportTableCSV(containerId, filename) {
 
     const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    const blobUrl = URL.createObjectURL(blob);
+    a.href = blobUrl;
     a.download = `${filename}-${new Date().toISOString().split('T')[0]}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
     toast('CSV exported!', 'success');
 }
 
@@ -3516,6 +3773,462 @@ function navMobile(page) {
     // Clear mobile nav active states since this is from the "More" drawer
     document.querySelectorAll('.mobile-nav li').forEach(li => li.classList.remove('active'));
     nav(page);
+}
+
+// ============================================================
+// FIELD EMPLOYEE — CAMERA
+// ============================================================
+let fieldFacingMode = 'environment'; // back camera default for field
+
+function startFieldCamera() {
+    const vid = document.getElementById('field-vid');
+    if (vid) vid.style.display = '';
+    const camMsg = document.getElementById('field-camera-off-msg');
+    if (camMsg) camMsg.classList.add('hidden');
+
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: fieldFacingMode } })
+        .then(s => { if (vid) vid.srcObject = s; })
+        .catch(() => {
+            // Fallback to any camera
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(s => { if (vid) vid.srcObject = s; })
+                .catch(() => toast('Could not access camera.', 'warning'));
+        });
+}
+
+function stopFieldCamera() {
+    const vid = document.getElementById('field-vid');
+    if (vid && vid.srcObject) {
+        vid.srcObject.getTracks().forEach(t => t.stop());
+        vid.srcObject = null;
+    }
+}
+
+function flipFieldCamera() {
+    fieldFacingMode = fieldFacingMode === 'user' ? 'environment' : 'user';
+    stopFieldCamera();
+    startFieldCamera();
+}
+
+// ============================================================
+// FIELD EMPLOYEE — CHECKPOINT TYPE SELECTOR
+// ============================================================
+let selectedFieldType = 'Office';
+
+function selectFieldType(type) {
+    selectedFieldType = type;
+    document.querySelectorAll('.field-type-btn').forEach(btn => {
+        btn.style.background = 'var(--card-bg)';
+        btn.style.color = 'var(--text-primary)';
+        btn.style.borderColor = 'var(--card-border)';
+    });
+    const btnId = { 'Office': 'field-type-office', 'Travel': 'field-type-travel', 'Site Visit': 'field-type-site' }[type];
+    const activeBtn = document.getElementById(btnId);
+    if (activeBtn) {
+        activeBtn.style.background = 'var(--primary)';
+        activeBtn.style.color = 'white';
+        activeBtn.style.borderColor = 'var(--primary)';
+    }
+
+    const siteRow = document.getElementById('field-site-name-row');
+    if (type === 'Site Visit') {
+        siteRow.classList.remove('hidden');
+    } else {
+        siteRow.classList.add('hidden');
+    }
+}
+
+// ============================================================
+// FIELD EMPLOYEE — SMART PUNCH (CHECK IN / CHECK OUT)
+// ============================================================
+let fieldHasOpenCheckpoint = false;
+
+async function fieldSmartPunch() {
+    const action = fieldHasOpenCheckpoint ? 'OUT' : 'IN';
+    const statusEl = document.getElementById('field-punch-status');
+    statusEl.textContent = 'Getting location...';
+
+    navigator.geolocation.getCurrentPosition(async pos => {
+        statusEl.textContent = 'Processing...';
+
+        const v = document.getElementById('field-vid');
+        const c = document.getElementById('field-can');
+        let imageData = '';
+        try {
+            c.width = v.videoWidth;
+            c.height = v.videoHeight;
+            c.getContext('2d').drawImage(v, 0, 0);
+            imageData = c.toDataURL('image/jpeg', 0.5);
+        } catch (e) {}
+
+        const payload = {
+            action: 'processFieldCheckpoint',
+            email: user.email,
+            fieldAction: action,
+            checkpointType: selectedFieldType,
+            siteName: document.getElementById('field-site-name') ? document.getElementById('field-site-name').value.trim() : '',
+            notes: document.getElementById('field-notes') ? document.getElementById('field-notes').value.trim() : '',
+            location: `${pos.coords.latitude},${pos.coords.longitude}`,
+            image: imageData,
+            userAgent: navigator.userAgent
+        };
+
+        const res = await post(payload);
+
+        if (res.status === 'success') {
+            const detail = action === 'OUT' && res.duration ? ` (${res.duration} hrs)` : '';
+            statusEl.textContent = `Checked ${action} at ${res.time}${detail}`;
+            toast(`Checked ${action} at ${res.time}`, 'success');
+
+            // Show photo preview
+            if (res.photoUrl) {
+                document.getElementById('field-photo-label').textContent = `${action === 'IN' ? 'Check IN' : 'Check OUT'} photo at ${res.time}`;
+                document.getElementById('field-photo-img').src = res.photoUrl;
+                document.getElementById('field-photo-preview').classList.remove('hidden');
+            }
+
+            // Turn off camera
+            stopFieldCamera();
+            const vidEl = document.getElementById('field-vid');
+            if (vidEl) vidEl.style.display = 'none';
+            const camMsg = document.getElementById('field-camera-off-msg');
+            if (camMsg) camMsg.classList.remove('hidden');
+
+            // Clear notes
+            const notesEl = document.getElementById('field-notes');
+            if (notesEl) notesEl.value = '';
+
+            // Reload timeline
+            loadFieldActivityToday();
+        } else {
+            statusEl.textContent = '';
+            toast(res.message, 'error');
+        }
+    }, () => {
+        statusEl.textContent = '';
+        toast('Location access is required.', 'error');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+// ============================================================
+// FIELD EMPLOYEE — LOAD TODAY'S ACTIVITY
+// ============================================================
+async function loadFieldActivityToday() {
+    const res = await post({ action: 'getFieldActivityToday', email: user.email });
+    if (res.status !== 'success') return;
+
+    fieldHasOpenCheckpoint = res.hasOpenCheckpoint;
+
+    // Update smart button
+    const btn = document.getElementById('field-smart-btn');
+    if (fieldHasOpenCheckpoint) {
+        btn.textContent = 'Check Out';
+        btn.className = 'btn-red';
+        btn.style.cssText = 'flex:1; max-width:300px; font-size:1.1rem; padding:0.85rem 1rem; min-height:52px; background:var(--danger); color:white; border:none; border-radius:var(--radius); cursor:pointer; font-weight:600;';
+    } else {
+        btn.textContent = 'Check In';
+        btn.className = 'btn-green';
+        btn.style.cssText = 'flex:1; max-width:300px; font-size:1.1rem; padding:0.85rem 1rem; min-height:52px; background:var(--success); color:white; border:none; border-radius:var(--radius); cursor:pointer; font-weight:600;';
+    }
+
+    // Update today's info
+    const infoEl = document.getElementById('field-today-info');
+    const badgeEl = document.getElementById('field-today-badge');
+    if (res.checkpoints.length > 0) {
+        const cpCount = res.checkpoints.length;
+        const summary = res.summary;
+        if (summary) {
+            infoEl.textContent = `${cpCount} checkpoints — ${summary.totalHours} hrs total`;
+            badgeEl.innerHTML = fieldHasOpenCheckpoint ? '<span class="status status-ontime">Active</span>' : '<span class="status status-approved">Complete</span>';
+        } else {
+            infoEl.textContent = `${cpCount} checkpoints today`;
+            badgeEl.innerHTML = fieldHasOpenCheckpoint ? '<span class="status status-ontime">Active</span>' : '<span class="status status-approved">Complete</span>';
+        }
+    } else {
+        infoEl.textContent = 'No checkpoints yet today';
+        badgeEl.innerHTML = '<span class="status status-pending">Pending</span>';
+    }
+
+    // Render timeline
+    renderFieldTimeline(res.checkpoints);
+
+    // Render daily summary
+    renderFieldDailySummary(res.summary);
+
+    // Populate site autocomplete from today's data
+    populateFieldSiteList(res.checkpoints);
+}
+
+function renderFieldTimeline(checkpoints) {
+    const container = document.getElementById('field-timeline');
+    if (!checkpoints || checkpoints.length === 0) {
+        container.innerHTML = '<p class="empty-state">No checkpoints yet today.</p>';
+        return;
+    }
+
+    let html = '<div style="position:relative; padding-left:2rem;">';
+    // Vertical line
+    html += '<div style="position:absolute; left:0.75rem; top:0; bottom:0; width:2px; background:var(--card-border);"></div>';
+
+    checkpoints.forEach(cp => {
+        const isIn = cp.action === 'IN';
+        const dotColor = isIn ? 'var(--success)' : 'var(--danger)';
+        const typeColors = { 'Office': '#64748b', 'Travel': '#f59e0b', 'Site Visit': '#0891b2' };
+        const typeBg = typeColors[cp.checkpointType] || '#64748b';
+        const fullPhotoUrl = cp.photoFull || (cp.photoUrl ? cp.photoUrl.replace(/=s\d+/, '=s800') : '');
+
+        html += `<div style="position:relative; margin-bottom:1.25rem; padding-left:1.5rem;">
+            <div style="position:absolute; left:-0.35rem; top:0.25rem; width:12px; height:12px; border-radius:50%; background:${dotColor}; border:2px solid var(--card-bg);"></div>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span style="font-weight:600; font-size:0.85rem; color:${dotColor};">${esc(cp.action)}</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">${esc(cp.time)}</span>
+                <span style="font-size:0.7rem; padding:0.15rem 0.5rem; border-radius:1rem; background:${typeBg}; color:white; font-weight:500;">${esc(cp.checkpointType)}</span>
+                ${cp.siteName ? `<span style="font-size:0.75rem; color:var(--text-secondary); font-weight:500;">${esc(cp.siteName)}</span>` : ''}
+                ${cp.duration ? `<span style="font-size:0.75rem; color:var(--text-muted);">${parseFloat(cp.duration).toFixed(2)} hrs</span>` : ''}
+            </div>
+            ${cp.photoUrl ? `
+                <div style="margin-top:0.5rem;">
+                    <img src="${esc(cp.photoUrl)}" class="photo-thumb-lg" style="border-radius:0.5rem; cursor:pointer;" onclick="openLightbox('${esc(fullPhotoUrl)}')" onerror="this.parentElement.innerHTML='<a href=&quot;${esc(cp.photoUrl)}&quot; target=&quot;_blank&quot; style=&quot;font-size:0.75rem; color:var(--primary);&quot;>View Photo</a>'">
+                </div>` : ''}
+            ${cp.location ? `<p style="font-size:0.7rem; color:var(--text-muted); margin-top:0.2rem;">Location: ${esc(cp.location)}</p>` : ''}
+            ${cp.notes ? `<p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.15rem;">${esc(cp.notes)}</p>` : ''}
+        </div>`;
+    });
+
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function renderFieldDailySummary(summary) {
+    const card = document.getElementById('field-daily-summary-card');
+    const statsEl = document.getElementById('field-daily-stats');
+    if (!summary) {
+        if (card) card.classList.add('hidden');
+        return;
+    }
+    if (card) card.classList.remove('hidden');
+
+    statsEl.innerHTML = `
+        <div class="stat-card"><div class="stat-val">${parseFloat(summary.totalHours).toFixed(1)}</div><div class="stat-label">Total Hours</div></div>
+        <div class="stat-card"><div class="stat-val">${parseFloat(summary.officeHours).toFixed(1)}</div><div class="stat-label">Office</div></div>
+        <div class="stat-card"><div class="stat-val">${parseFloat(summary.travelHours).toFixed(1)}</div><div class="stat-label">Travel</div></div>
+        <div class="stat-card"><div class="stat-val">${parseFloat(summary.siteHours).toFixed(1)}</div><div class="stat-label">Site Hours</div></div>
+        <div class="stat-card"><div class="stat-val">${summary.sitesVisited}</div><div class="stat-label">Sites</div></div>
+        <div class="stat-card"><div class="stat-val">${statusBadge(summary.status)}</div><div class="stat-label">Status</div></div>
+    `;
+}
+
+function populateFieldSiteList(checkpoints) {
+    const dl = document.getElementById('field-site-list');
+    if (!dl) return;
+    const sites = new Set();
+    checkpoints.forEach(c => { if (c.siteName) sites.add(c.siteName); });
+    dl.innerHTML = '';
+    sites.forEach(s => { dl.innerHTML += `<option value="${esc(s)}">`; });
+}
+
+// ============================================================
+// FIELD REPORT PAGE (Employee View)
+// ============================================================
+async function loadFieldReport() {
+    const monthInput = document.getElementById('fieldreport-month');
+    const month = monthInput.value;
+    if (!month) return;
+
+    const res = await post({ action: 'getFieldActivityHistory', email: user.email, month });
+    if (res.status !== 'success') return toast(res.message, 'error');
+
+    // Monthly summary cards
+    const ms = res.monthlySummary;
+    document.getElementById('field-monthly-stats').innerHTML = `
+        <div class="stat-card"><div class="stat-val">${ms.workingDays || 0}</div><div class="stat-label">Working Days</div></div>
+        <div class="stat-card"><div class="stat-val">${parseFloat(ms.totalHours || 0).toFixed(1)}</div><div class="stat-label">Total Hours</div></div>
+        <div class="stat-card"><div class="stat-val">${ms.totalSites || ms.uniqueSites || 0}</div><div class="stat-label">Total Sites</div></div>
+        <div class="stat-card"><div class="stat-val">${ms.avgSitesPerDay || 0}</div><div class="stat-label">Avg Sites/Day</div></div>
+        <div class="stat-card"><div class="stat-val">${parseFloat(ms.travelHours || 0).toFixed(1)}</div><div class="stat-label">Travel Hours</div></div>
+    `;
+
+    // Daily breakdown table
+    const days = res.days;
+    if (days.length === 0) {
+        document.getElementById('field-daily-breakdown').innerHTML = '<p class="empty-state">No field activity this month.</p>';
+    } else {
+        let h = '<table><tr><th>Date</th><th>Hours</th><th>Office</th><th>Travel</th><th>Site</th><th>Sites</th><th>Check-In</th><th>Check-Out</th><th>Status</th><th></th></tr>';
+        days.forEach(d => {
+            h += `<tr>
+                <td><strong>${esc(d.date)}</strong></td>
+                <td>${parseFloat(d.totalHours).toFixed(2)}</td>
+                <td>${parseFloat(d.officeHours).toFixed(2)}</td>
+                <td>${parseFloat(d.travelHours).toFixed(2)}</td>
+                <td>${parseFloat(d.siteHours).toFixed(2)}</td>
+                <td>${d.sitesVisited}${d.siteNames ? ' <small style="color:var(--text-muted);">(' + esc(d.siteNames) + ')</small>' : ''}</td>
+                <td>${esc(d.firstCheckIn || '-')}</td>
+                <td>${esc(d.lastCheckOut || '-')}</td>
+                <td>${statusBadge(d.status)}</td>
+                <td><button class="btn-sm btn-outline" onclick="showFieldDayDetail('${esc(d.date)}')">Detail</button></td>
+            </tr>`;
+        });
+        h += '</table>';
+        document.getElementById('field-daily-breakdown').innerHTML = h;
+    }
+
+    // Site visit summary
+    const siteMap = {};
+    days.forEach(d => {
+        if (d.siteNames) {
+            const sites = d.siteNames.split(',').map(s => s.trim()).filter(Boolean);
+            const siteCount = sites.length;
+            const perSiteHours = siteCount > 0 ? (parseFloat(d.siteHours) || 0) / siteCount : 0;
+            sites.forEach(site => {
+                if (!siteMap[site]) siteMap[site] = { count: 0, totalHours: 0, lastVisit: '' };
+                siteMap[site].count++;
+                siteMap[site].totalHours += perSiteHours;
+                if (!siteMap[site].lastVisit || d.date > siteMap[site].lastVisit) siteMap[site].lastVisit = d.date;
+            });
+        }
+    });
+
+    const sites = Object.keys(siteMap);
+    if (sites.length === 0) {
+        document.getElementById('field-site-summary').innerHTML = '<p class="empty-state">No site visits this month.</p>';
+    } else {
+        let sh = '<table><tr><th>Site Name</th><th>Times Visited</th><th>Total Hours</th><th>Last Visit</th></tr>';
+        sites.sort().forEach(site => {
+            const s = siteMap[site];
+            sh += `<tr><td><strong>${esc(site)}</strong></td><td>${s.count}</td><td>${s.totalHours.toFixed(2)}</td><td>${esc(s.lastVisit)}</td></tr>`;
+        });
+        sh += '</table>';
+        document.getElementById('field-site-summary').innerHTML = sh;
+    }
+}
+
+async function showFieldDayDetail(date) {
+    const res = await post({ action: 'getFieldActivityDetail', email: user.email, date });
+    if (res.status !== 'success') return;
+    if (res.checkpoints.length === 0) return toast('No checkpoints for this date.', 'info');
+
+    // Show in a simple alert-style or modal
+    let msg = `Checkpoints for ${date}:\n\n`;
+    res.checkpoints.forEach(c => {
+        msg += `${c.seq}. ${c.action} — ${c.checkpointType}${c.siteName ? ' (' + c.siteName + ')' : ''} at ${c.time}${c.duration ? ' — ' + parseFloat(c.duration).toFixed(2) + ' hrs' : ''}\n`;
+    });
+    alert(msg);
+}
+
+// ============================================================
+// ADMIN: FIELD ACTIVITY
+// ============================================================
+async function loadAdminFieldActivity() {
+    const monthInput = document.getElementById('admin-field-month');
+    if (!monthInput.value) {
+        const now = new Date();
+        monthInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    }
+
+    const res = await post({ action: 'getFieldActivityReport', month: monthInput.value });
+    if (res.status !== 'success') return;
+
+    const container = document.getElementById('admin-field-report');
+    if (!res.employees || res.employees.length === 0) {
+        container.innerHTML = '<p class="empty-state">No field activity this month.</p>';
+        return;
+    }
+
+    let h = '<table><tr><th>Employee</th><th>Days</th><th>Total Hrs</th><th>Office</th><th>Travel</th><th>Site</th><th>Sites</th><th>Avg Hrs/Day</th><th></th></tr>';
+    res.employees.forEach(e => {
+        h += `<tr>
+            <td><strong>${esc(e.name)}</strong><br><small style="color:var(--text-muted);">${esc(e.email)}</small></td>
+            <td>${e.days}</td>
+            <td>${e.totalHours}</td>
+            <td>${e.officeHours}</td>
+            <td>${e.travelHours}</td>
+            <td>${e.siteHours}</td>
+            <td>${e.uniqueSites}</td>
+            <td>${e.avgHoursPerDay}</td>
+            <td><button class="btn-sm" onclick="drillFieldEmployee('${esc(e.email)}', '${esc(e.name)}')">Drill Down</button></td>
+        </tr>`;
+    });
+    h += '</table>';
+    container.innerHTML = h;
+}
+
+async function drillFieldEmployee(email, name) {
+    const month = document.getElementById('admin-field-month').value;
+    const res = await post({ action: 'getFieldActivityHistory', email, month });
+    if (res.status !== 'success') return;
+
+    const card = document.getElementById('admin-field-detail-card');
+    card.style.display = '';
+    document.getElementById('admin-field-detail-title').textContent = `${name} — ${month}`;
+
+    const days = res.days;
+    if (days.length === 0) {
+        document.getElementById('admin-field-detail-table').innerHTML = '<p class="empty-state">No activity.</p>';
+        return;
+    }
+
+    let h = '<table><tr><th>Date</th><th>Hours</th><th>Office</th><th>Travel</th><th>Site</th><th>Sites</th><th>First In</th><th>Last Out</th><th>Status</th><th></th></tr>';
+    days.forEach(d => {
+        h += `<tr>
+            <td>${esc(d.date)}</td>
+            <td>${parseFloat(d.totalHours).toFixed(2)}</td>
+            <td>${parseFloat(d.officeHours).toFixed(2)}</td>
+            <td>${parseFloat(d.travelHours).toFixed(2)}</td>
+            <td>${parseFloat(d.siteHours).toFixed(2)}</td>
+            <td>${d.sitesVisited}</td>
+            <td>${esc(d.firstCheckIn || '-')}</td>
+            <td>${esc(d.lastCheckOut || '-')}</td>
+            <td>${statusBadge(d.status)}</td>
+            <td><button class="btn-sm btn-outline" onclick="adminFieldDayDetail('${esc(email)}', '${esc(d.date)}')">View</button></td>
+        </tr>`;
+    });
+    h += '</table>';
+    document.getElementById('admin-field-detail-table').innerHTML = h;
+}
+
+async function adminFieldDayDetail(email, date) {
+    const res = await post({ action: 'getFieldActivityDetail', email, date });
+    if (res.status !== 'success') return;
+    if (res.checkpoints.length === 0) return toast('No checkpoints.', 'info');
+
+    // Show in a modal-style overlay
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:1rem;';
+    overlay.onclick = e => { if (e.target === overlay) document.body.removeChild(overlay); };
+
+    let html = `<div style="background:var(--card-bg);border-radius:var(--radius);padding:1.5rem;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+            <h3 style="font-size:1rem;">Checkpoints — ${esc(email)} — ${esc(date)}</h3>
+            <button class="btn-sm btn-gray" onclick="this.closest('div[style*=fixed]').remove()">Close</button>
+        </div>
+        <div style="position:relative;padding-left:2rem;">
+        <div style="position:absolute;left:0.75rem;top:0;bottom:0;width:2px;background:var(--card-border);"></div>`;
+
+    res.checkpoints.forEach(c => {
+        const isIn = c.action === 'IN';
+        const dotColor = isIn ? 'var(--success)' : 'var(--danger)';
+        const typeColors = { 'Office': '#64748b', 'Travel': '#f59e0b', 'Site Visit': '#0891b2' };
+        const typeBg = typeColors[c.checkpointType] || '#64748b';
+        const fullPhotoUrl = c.photoFull || (c.photoUrl ? c.photoUrl.replace(/=s\d+/, '=s800') : '');
+
+        html += `<div style="position:relative;margin-bottom:1rem;padding-left:1.5rem;">
+            <div style="position:absolute;left:-0.35rem;top:0.25rem;width:12px;height:12px;border-radius:50%;background:${dotColor};border:2px solid var(--card-bg);"></div>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <span style="font-weight:600;font-size:0.85rem;color:${dotColor};">${esc(c.action)}</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);">${esc(c.time)}</span>
+                <span style="font-size:0.7rem;padding:0.15rem 0.5rem;border-radius:1rem;background:${typeBg};color:white;font-weight:500;">${esc(c.checkpointType)}</span>
+                ${c.siteName ? `<span style="font-size:0.75rem;color:var(--text-secondary);">${esc(c.siteName)}</span>` : ''}
+                ${c.duration ? `<span style="font-size:0.75rem;color:var(--text-muted);">${parseFloat(c.duration).toFixed(2)} hrs</span>` : ''}
+            </div>
+            ${c.photoUrl ? `<div style="margin-top:0.4rem;"><img src="${esc(c.photoUrl)}" class="photo-thumb-lg" style="cursor:pointer;" onclick="openLightbox('${esc(fullPhotoUrl)}')" onerror="this.parentElement.innerHTML='<a href=&quot;${esc(c.photoUrl)}&quot; target=&quot;_blank&quot; style=&quot;font-size:0.75rem;color:var(--primary);&quot;>View Photo</a>'"></div>` : ''}
+            ${c.location ? `<p style="font-size:0.7rem;color:var(--text-muted);margin-top:0.15rem;">Location: ${esc(c.location)}</p>` : ''}
+            ${c.notes ? `<p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">${esc(c.notes)}</p>` : ''}
+        </div>`;
+    });
+
+    html += '</div></div>';
+    overlay.innerHTML = html;
+    document.body.appendChild(overlay);
 }
 </script>
 
